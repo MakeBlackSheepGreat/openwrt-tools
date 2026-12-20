@@ -9,3 +9,4 @@
 - Use the version-controlled tools/build-release.py run entry for standalone builds, or the parent firmware's existing build-release.py run when this repository is used as a submodule. Logs/status stay under out/. No ad-hoc release workers.
 - Private signing keys/configuration remain outside Git. Never include them, local.properties, device logs, private installation records, or cache directories in a commit or release.
 - E5 and MU300 consume this repository as an installer/ Git submodule pinned to a reviewed commit. Do not mirror full source directories or update to an unpinned branch during packaging.
+

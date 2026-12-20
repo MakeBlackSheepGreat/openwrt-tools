@@ -1,4 +1,5 @@
 """ZIP host packages without losing macOS execute bits on a Windows builder."""
+import os
 from pathlib import Path
 import stat
 import zipfile
@@ -7,7 +8,7 @@ import zipfile
 def write_member(archive, path, name):
     path = Path(path)
     info = zipfile.ZipInfo.from_file(path, name, strict_timestamps=False)
-    mode = stat.S_IMODE(path.stat().st_mode)
+    mode = 0o644 if os.name == 'nt' else stat.S_IMODE(path.stat().st_mode)
     app = name.split('/', 1)[0].endswith('.app')
     mac = app or name.startswith('tools/macos/')
     # Windows copy/extract/chmod cannot retain POSIX mode bits. Mach-O code,
