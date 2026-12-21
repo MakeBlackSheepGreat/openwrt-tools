@@ -20,7 +20,9 @@ class E5BootState(unittest.TestCase):
 
     def check(self, profile, model, board, slot, reported_model=None, uid='0'):
         values={'id -u':uid, 'getprop ro.product.model':reported_model or model,
-                'getprop ro.product.device':board, 'getprop ro.boot.slot_suffix':slot}
+                'getprop ro.product.device':board, 'getprop ro.product.board':board,
+                'getprop ro.board.platform':'ums9620',
+                'getprop ro.boot.slot_suffix':slot}
         def shell(command):
             if command.endswith(' -c id'):return 'uid=2000(shell)'
             # Any attempt to query the old BL gate is a test failure.

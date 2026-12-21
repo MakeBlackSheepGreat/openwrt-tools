@@ -259,7 +259,7 @@ class Adb:
             context.log('Backup staging directory cleanup: '+str(error),level='warning',scope='backup')
 
     def properties(self):
-        names = ('ro.product.model', 'ro.product.device', 'ro.board.platform', 'ro.boot.slot_suffix',
+        names = ('ro.product.model', 'ro.product.device', 'ro.product.board', 'ro.board.platform', 'ro.boot.slot_suffix',
                  'ro.boot.verifiedbootstate', 'ro.crypto.state', 'ro.crypto.type', 'sys.boot_completed')
         result = {}
         for name in names:

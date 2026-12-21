@@ -75,6 +75,13 @@ def installation_committed(record):
             method in ('part', 'reinstall', 'image') and any(name.startswith('boot-and-misc-') for name in done))
 
 
+def backup_cohort(profile):
+    cohort = ('boot', 'uboot', 'sml', 'teecfg', 'trustos', 'vbmeta')
+    if profile in ('changxing60', 'nx302j'):
+        cohort += ('dtbo', 'vendor_boot')
+    return cohort
+
+
 class Adapter:
     def __init__(self, package, context=None):
         self.package = package
@@ -319,8 +326,13 @@ class Adapter:
         if entry['state'] != 'device':
             return {'serial': serial, 'readiness': 'debug_authorization' if entry['state'] == 'unauthorized' else 'android_boot'}
         properties = self.adb.properties()
+        android_device = properties['ro.product.device']
+        android_board = properties.get('ro.product.board') or android_device
+        package = getattr(self, 'package', {})
+        board = android_board if package.get('profile') == 'nx302j' else android_device
         device = {'serial': serial, 'model': properties['ro.product.model'],
-                  'board': properties['ro.product.device'], 'system': 'Android',
+                  'board': board, 'android_device': android_device,
+                  'android_board': android_board, 'system': 'Android',
                   'slot': properties['ro.boot.slot_suffix'], 'root': False, 'readiness': 'android_boot'}
         device['boot_id'] = self.adb.shell('cat /proc/sys/kernel/random/boot_id').strip()
         if properties['sys.boot_completed'] != '1':
@@ -351,7 +363,7 @@ class Adapter:
         # Trial boot uses only the boot signature, boot-chain check and misc.
         # Do not access the root filesystem to detect an installation.
         script = storage_io.inventory_script(self.root, self.kind)
-        if device.get('profile') == 'changxing60':
+        if device.get('profile') in ('changxing60', 'nx302j'):
             script = self.legacy.storage_script() + script
         script += '\ncards=""; for p in /sys/class/block/mmcblk*; do k=${p##*/}; case $k in *p[0-9]*|*boot*) continue;; esac; [ "$(cat "$p/device/type" 2>/dev/null)" = SD ] && cards="$cards $k"; done; set -- $cards; if [ "$#" -eq 1 ]; then if [ -b /dev/block/"${1}p1" ]; then echo TF=/dev/block/"${1}p1"; elif [ -b /dev/block/"$1" ]; then echo TF=/dev/block/"$1"; fi; fi; true'
         text = self.adb.shell(script, root=True)
@@ -477,8 +489,7 @@ class Adapter:
         (destination/'gpt-last.bin').write_bytes(space['last'])
         atomic_json(destination/'identity.json', device)
         try:
-            cohort = ('boot', 'uboot', 'sml', 'teecfg', 'trustos', 'vbmeta')
-            if device.get('profile') == 'changxing60': cohort += ('dtbo', 'vendor_boot')
+            cohort = backup_cohort(device.get('profile'))
             for name in ['misc'] + [f'{n}_{slot}' for n in cohort for slot in ('a', 'b')]:
                 self.ctx.boundary()
                 self.adb.backup_partition(name, destination/(name+'.bin'), self.ctx)

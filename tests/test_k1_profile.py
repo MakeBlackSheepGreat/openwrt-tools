@@ -67,6 +67,8 @@ class K1(unittest.TestCase):
         checks = runpy.run_path(str(TOP / 'openwrt/bundle/flash.py'))['android_checks']
         for slot in ('_a', '_b'):
             properties = {'ro.product.model': 'angelcare K1', 'ro.product.device': 'ums9157_2h10',
+                          'ro.product.board': 'ums9157_2h10',
+                          'ro.board.platform': 'ums9620',
                           'ro.boot.slot_suffix': slot, 'ro.boot.verifiedbootstate': 'orange'}
             def shell(command):
                 if command == 'id -u':

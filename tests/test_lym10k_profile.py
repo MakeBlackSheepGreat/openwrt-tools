@@ -67,6 +67,8 @@ class LYM10K(unittest.TestCase):
         checks = runpy.run_path(str(TOP / 'openwrt/bundle/flash.py'))['android_checks']
         for slot in ('_a', '_b'):
             properties = {'ro.product.model': 'LYM-10K', 'ro.product.device': 'RY5G',
+                          'ro.product.board': 'RY5G',
+                          'ro.board.platform': 'ums9620',
                           'ro.boot.slot_suffix': slot, 'ro.boot.verifiedbootstate': 'orange'}
             def shell(command):
                 if command == 'id -u':
